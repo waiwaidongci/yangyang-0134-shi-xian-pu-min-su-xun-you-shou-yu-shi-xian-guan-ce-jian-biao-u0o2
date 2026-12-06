@@ -5,6 +5,8 @@ from psycopg.types.json import Jsonb
 
 from domain.cohort_selection import lock_cohort, training_rows
 from domain.field_study import evaluate
+from domain.publication_rules import candidate_meets_threshold
+from domain.time_costs import cost_map, form_cost
 from domain.zone_register import read_zone
 from foundation.jobs import enqueue
 
@@ -28,6 +30,23 @@ def read_trial(conn, trial_id):
     trial = conn.execute("SELECT * FROM field_trials WHERE trial_id=%s", (trial_id,)).fetchone()
     if not trial:
         raise HTTPException(404, "没有该字段选择试验")
+    return trial
+
+
+def trial_view(conn, trial_id):
+    trial = read_trial(conn, trial_id)
+    report = trial.get("report")
+    if report and report.get("candidates"):
+        costs = cost_map(conn)
+        budget = conn.execute(
+            "SELECT point_budget_seconds FROM viewing_zones WHERE code=%s",
+            (trial["zone_code"],),
+        ).fetchone()["point_budget_seconds"]
+        for candidate in report["candidates"]:
+            candidate["cost_seconds"] = form_cost(costs, candidate["fields"])
+            candidate["within_budget"] = candidate["cost_seconds"] <= budget
+            candidate["meets_threshold"] = candidate_meets_threshold(candidate)
+        trial["point_budget_seconds"] = budget
     return trial
 
 

@@ -1,5 +1,7 @@
 from fastapi import HTTPException
 
+from domain.time_costs import supersede_overtime
+
 
 def open_zone(conn, sheet):
     return conn.execute(
@@ -17,6 +19,18 @@ def read_zone(conn, code, lock=False):
     if zone is None:
         raise HTTPException(404, "查看区位不存在")
     return zone
+
+
+def set_budget(conn, code, seconds):
+    zone = conn.execute(
+        """UPDATE viewing_zones SET point_budget_seconds=%s
+           WHERE code=%s RETURNING *""",
+        (seconds, code),
+    ).fetchone()
+    if zone is None:
+        raise HTTPException(404, "查看区位不存在")
+    superseded = supersede_overtime(conn)
+    return {**zone, "superseded_protocols": superseded}
 
 
 def zone_summaries(conn):

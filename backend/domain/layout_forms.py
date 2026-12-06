@@ -5,6 +5,10 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 Code = Annotated[str, Field(pattern=r"^[A-Z][A-Z0-9-]{2,31}$")]
 Description = Annotated[str, Field(min_length=3, max_length=140)]
+FieldName = Literal[
+    "aisle_m", "platform_m", "rail_gap_m", "crowd_depth", "sign_rise_m", "ambient_lux"
+]
+Seconds = Annotated[int, Field(ge=1, le=600)]
 
 
 class ZoneSheet(BaseModel):
@@ -14,6 +18,15 @@ class ZoneSheet(BaseModel):
     venue_name: Description
     viewpoint: Description
     channel: Literal["street_edge", "square"]
+    point_budget_seconds: Seconds
+
+
+class BudgetSheet(BaseModel):
+    point_budget_seconds: Seconds
+
+
+class FieldCostSheet(BaseModel):
+    seconds: Seconds
 
 
 class SessionSheet(BaseModel):
@@ -45,3 +58,4 @@ class ProtocolReview(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     note: Annotated[str, Field(min_length=8, max_length=400)]
+    fields: Annotated[list[FieldName], Field(min_length=2, max_length=6)]

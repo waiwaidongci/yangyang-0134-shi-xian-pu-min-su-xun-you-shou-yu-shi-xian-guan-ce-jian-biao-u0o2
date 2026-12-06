@@ -4,8 +4,8 @@ from domain.demo_sightlines import SESSIONS, ZONES, samples
 def seed(conn):
     for zone in ZONES:
         conn.execute(
-            """INSERT INTO viewing_zones(code,venue_name,viewpoint,channel)
-               VALUES (%s,%s,%s,%s) ON CONFLICT (code) DO NOTHING""",
+            """INSERT INTO viewing_zones(code,venue_name,viewpoint,channel,point_budget_seconds)
+               VALUES (%s,%s,%s,%s,%s) ON CONFLICT (code) DO NOTHING""",
             zone,
         )
     for record in SESSIONS:

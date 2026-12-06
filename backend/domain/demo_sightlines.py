@@ -1,8 +1,8 @@
 from datetime import UTC, datetime
 
 ZONES = [
-    ("SQUARE-A", "桥市端门广场", "回廊南口临演席", "square"),
-    ("RIVER-LANE", "桥市河堤段", "护栏内侧观众带", "street_edge"),
+    ("SQUARE-A", "桥市端门广场", "回廊南口临演席", "square", 15),
+    ("RIVER-LANE", "桥市河堤段", "护栏内侧观众带", "street_edge", 12),
 ]
 SESSIONS = [
     (f"SIGHT-{n}", "SQUARE-A", datetime(2026, 11, 20+n, 1, tzinfo=UTC), "RIG-V2")
